@@ -1,0 +1,25 @@
+name: runner probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26, macos-26-intel, macos-15-intel, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Who am I
+        run: |
+          echo "runner=${{ matrix.runner }}"
+          sw_vers
+          uname -m
+          sysctl -n machdep.cpu.brand_string || true
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          xcodebuild -version || true
+          xcrun --sdk iphoneos --show-sdk-version || true
+          which brew || true
+          brew --prefix || true
